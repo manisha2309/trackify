@@ -7,7 +7,6 @@ const userSchema = new mongoose.Schema({
   password:     { type: String, required: true, minlength: 6 },
   avatar:       { type: String, default: '' },
   role:         { type: String, enum: ['user', 'admin'], default: 'user' },
-  plan:         { type: String, enum: ['free', 'pro', 'elite'], default: 'free' },
   language:     { type: String, default: 'en' },
   leetcodeUsername: { type: String, default: '' },
   quizCompleted: { type: Boolean, default: false },

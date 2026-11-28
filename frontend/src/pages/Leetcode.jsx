@@ -49,27 +49,17 @@ export default function LeetCode() {
     enabled: !!username,
   })
 
-  // const handleSync = async () => {
-  //   if (!inputVal.trim()) return
-  //   try {
-  //     setRefreshing(true)
-  //     setUsername(inputVal.trim())
-  //     await api.put('/profile/me', { leetcodeUsername: inputVal.trim() })
-  //     updateUser({ leetcodeUsername: inputVal.trim() })
-  //     await refetch()
-  //     toast.success('LeetCode stats synced!')
-  //   } catch { toast.error('User not found on LeetCode') }
-  //   finally { setRefreshing(false) }
-  // }
-
   const handleSync = async () => {
-    if (!inputVal.trim()) return
+    const target = inputVal.trim()
+    if (!target) return
     try {
       setRefreshing(true)
-      const target = inputVal.trim()
+      // 1. Verify the username exists on LeetCode (and warm the cache)
+      await api.get(`/leetcode/${encodeURIComponent(target)}?refresh=true`)
+      // 2. Only persist if the lookup succeeded
+      await api.put('/profile/me', { leetcodeUsername: target })
+      updateUser({ leetcodeUsername: target })
       setUsername(target)
-      await api.get(`/leetcode/${target}?refresh=true`)
-      await refetch()
       toast.success('LeetCode stats synced!')
     } catch {
       toast.error('User not found on LeetCode')
@@ -87,14 +77,14 @@ export default function LeetCode() {
       {/* Header */}
       <div className="mb-10">
         <p className="text-cyan text-xs font-bold uppercase tracking-widest mb-2">Progress Tracker</p>
-        <h1 className="font-display font-black text-5xl tracking-tight text-white mb-2">
+        <h1 className="font-display font-black text-3xl sm:text-5xl tracking-tight text-white mb-2">
           LeetCode <span className="gradient-text">Dashboard</span>
         </h1>
         <p className="text-muted">Auto-sync your coding progress. No manual entry needed.</p>
       </div>
 
       {/* Username input */}
-      <div className="card p-6 mb-8 flex gap-4 items-end">
+      <div className="card p-6 mb-8 flex flex-col sm:flex-row gap-4 items-stretch sm:items-end">
         <div className="flex-1">
           <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2">LeetCode Username</label>
           <input
@@ -116,7 +106,7 @@ export default function LeetCode() {
       {data && (
         <>
           {/* Stats cards */}
-          <div className="grid grid-cols-4 gap-5 mb-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-6">
             {[
               { label: 'Total Solved', val: stats.totalSolved, color: '#00d4ff',  sub: `${solvedPct}% of all problems` },
               { label: 'Easy',   val: stats.easySolved,   color: '#10d87b',  sub: `out of ${stats.totalEasy || 870}`   },
@@ -132,7 +122,7 @@ export default function LeetCode() {
           </div>
 
           {/* Ranking & Streak */}
-          <div className="grid grid-cols-2 gap-5 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
             <div className="card p-6 flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-amber/10 flex items-center justify-center text-2xl">🏆</div>
               <div>
@@ -151,7 +141,7 @@ export default function LeetCode() {
 
           {/* Heatmap */}
           <div className="card p-6 mb-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
               <span className="text-sm font-bold text-white">Submission Activity — Last 6 Months</span>
               <div className="flex items-center gap-2 text-xs text-faint">
                 <span>Less</span>
@@ -161,7 +151,11 @@ export default function LeetCode() {
                 <span>More</span>
               </div>
             </div>
-            <HeatMap calendar={stats.submissionCalendar} />
+            <div className="overflow-x-auto pb-2">
+              <div className="min-w-[480px]">
+                <HeatMap calendar={stats.submissionCalendar} />
+              </div>
+            </div>
           </div>
 
           {/* Recent Submissions */}

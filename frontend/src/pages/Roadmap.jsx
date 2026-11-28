@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import api from '../services/api'
 import toast from 'react-hot-toast'
+import { useAuthStore } from '../store/authStore'
 
 export default function Roadmap() {
-  const [career, setCareer]     = useState('')
+  const user = useAuthStore(s => s.user)
+  const [career, setCareer]     = useState(() => user?.careerMatch ?? '')
   const [level, setLevel]       = useState('beginner')
   const [roadmap, setRoadmap]   = useState(null)
 
@@ -23,7 +25,7 @@ export default function Roadmap() {
   const generate = useMutation({
     mutationFn: () => api.post('/roadmap/generate', { career, currentLevel: level }).then(r => r.data),
     onSuccess: (data) => { setRoadmap(data); toast.success('Roadmap generated!') },
-    onError: () => toast.error('Generation failed'),
+    onError: (err) => toast.error(err?.response?.data?.error ?? 'Generation failed'),
   })
 
   const toggleStep = async (phaseIndex, stepIndex) => {
@@ -49,7 +51,7 @@ export default function Roadmap() {
 
       {/* Generator form */}
       <div className="card p-6 mb-8">
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2">Career Goal</label>
             <input value={career} onChange={e => setCareer(e.target.value)}
@@ -70,10 +72,13 @@ export default function Roadmap() {
           className="px-6 py-3 rounded-xl gradient-btn-pink text-white font-bold text-sm border-none cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-50">
           {generate.isPending ? '⚡ Generating with AI...' : '⚡ Generate AI Roadmap'}
         </button>
+        {generate.isPending && (
+          <p className="mt-3 text-xs text-muted">This can take up to 30 seconds.</p>
+        )}
       </div>
 
       {/* Roadmap display */}
-      {roadmap && (
+      {roadmap ? (
         <div className="card p-8">
           <div className="flex items-start justify-between mb-6">
             <div>
@@ -126,6 +131,12 @@ export default function Roadmap() {
               </div>
             </div>
           ))}
+        </div>
+      ) : (
+        <div className="card p-10 flex flex-col items-center justify-center text-center gap-3">
+          <div className="text-4xl mb-1">🗺️</div>
+          <p className="text-white font-semibold text-lg">No roadmap yet.</p>
+          <p className="text-muted text-sm">Enter a career goal above to generate one.</p>
         </div>
       )}
     </div>

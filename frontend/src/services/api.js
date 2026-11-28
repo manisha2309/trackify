@@ -16,12 +16,16 @@ api.interceptors.request.use(config => {
   return config
 })
 
-// Auto-refresh on 401
+// Auto-refresh on 401 — but skip auth endpoints so their error toasts can show
+const AUTH_SKIP = ['/auth/login', '/auth/register', '/auth/refresh']
+
 api.interceptors.response.use(
   res => res,
   async err => {
     const original = err.config
-    if (err.response?.status === 401 && !original._retry) {
+    const isAuthEndpoint = AUTH_SKIP.some(path => original?.url?.includes(path))
+
+    if (err.response?.status === 401 && !original._retry && !isAuthEndpoint) {
       original._retry = true
       try {
         const refreshUrl = import.meta.env.PROD

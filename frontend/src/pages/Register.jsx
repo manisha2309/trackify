@@ -13,7 +13,7 @@ export default function Register() {
     if (form.password.length < 6) return toast.error('Password must be at least 6 characters')
     try {
       await register(form.name, form.email, form.password)
-      toast.success('Account created! Welcome to TrackifyAI 🎉')
+      toast.success('Account created! Welcome to NexPath 🎉')
       navigate('/quiz')
     } catch (err) {
       toast.error(err.response?.data?.error || 'Registration failed')

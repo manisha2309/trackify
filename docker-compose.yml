@@ -1,4 +1,4 @@
-services:
+﻿services:
   api-gateway:
     build: ./services/api-gateway
     ports:
@@ -11,10 +11,7 @@ services:
       - LEETCODE_SERVICE_URL=http://leetcode-service:4003
       - COLLEGE_SERVICE_URL=http://college-service:4004
       - ROADMAP_SERVICE_URL=http://roadmap-service:4005
-      - NOTIFICATION_SERVICE_URL=http://notification-service:4006
-      - REDIS_URL=redis://redis:6379
-    depends_on:
-      - redis
+      - FRONTEND_URL=http://localhost:3000
     networks:
       - nexpath-network
 
@@ -28,10 +25,6 @@ services:
       - MONGODB_URI=mongodb+srv://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}/nexpath-auth?retryWrites=true&w=majority&appName=Cluster0
       - JWT_SECRET=${JWT_SECRET}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
-      - REDIS_URL=redis://redis:6379
-    depends_on:
-      - mongo
-      - redis
     networks:
       - nexpath-network
 
@@ -42,12 +35,8 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=4002
-      - MONGODB_URI=mongodb+srv://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}/nexpath-auth?retryWrites=true&w=majority&appName=Cluster0
+      - MONGODB_URI=mongodb+srv://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}/nexpath-career?retryWrites=true&w=majority&appName=Cluster0
       - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - REDIS_URL=redis://redis:6379
-    depends_on:
-      - mongo
-      - redis
     networks:
       - nexpath-network
 
@@ -59,11 +48,7 @@ services:
       - NODE_ENV=development
       - PORT=4003
       - MONGODB_URI=mongodb+srv://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}/nexpath-leetcode?retryWrites=true&w=majority&appName=Cluster0
-      - REDIS_URL=redis://redis:6379
       - LEETCODE_GRAPHQL_URL=https://leetcode.com/graphql
-    depends_on:
-      - mongo
-      - redis
     networks:
       - nexpath-network
 
@@ -75,10 +60,7 @@ services:
       - NODE_ENV=development
       - PORT=4004
       - MONGODB_URI=mongodb+srv://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}/nexpath-colleges?retryWrites=true&w=majority&appName=Cluster0
-      - REDIS_URL=redis://redis:6379
-    depends_on:
-      - mongo
-      - redis
+      - SERPAPI_KEY=${SERPAPI_KEY}
     networks:
       - nexpath-network
 
@@ -91,24 +73,6 @@ services:
       - PORT=4005
       - MONGODB_URI=mongodb+srv://${MONGODB_USER}:${MONGODB_PASSWORD}@${MONGODB_HOST}/nexpath-roadmaps?retryWrites=true&w=majority&appName=Cluster0
       - GEMINI_API_KEY=${GEMINI_API_KEY}
-    depends_on:
-      - mongo
-    networks:
-      - nexpath-network
-
-  notification-service:
-    build: ./services/notification-service
-    ports:
-      - "4006:4006"
-    environment:
-      - NODE_ENV=development
-      - PORT=4006
-      - REDIS_URL=redis://redis:6379
-      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
-      - SMTP_USER=${SMTP_USER:-your@gmail.com}
-      - SMTP_PASS=${SMTP_PASS:-your_app_password}
-    depends_on:
-      - redis
     networks:
       - nexpath-network
 
@@ -118,30 +82,9 @@ services:
       - "3000:3000"
     environment:
       - VITE_API_URL=http://localhost:4000
+      - VITE_PROXY_TARGET=http://api-gateway:4000
     networks:
       - nexpath-network
-
-  mongo:
-    image: mongo:7
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
-    networks:
-      - nexpath-network
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    networks:
-      - nexpath-network
-
-volumes:
-  mongo-data:
-  redis-data:
 
 networks:
   nexpath-network:

@@ -45,7 +45,7 @@ export default function Home() {
 
         <div className="flex gap-4 flex-wrap justify-center mb-16">
           <Link to="/quiz" className="px-8 py-4 rounded-xl gradient-btn-pink text-white font-bold text-base no-underline hover:opacity-90 transition-opacity">
-            ⚡ Start Free Quiz
+            ⚡ Start the Quiz
           </Link>
           <Link to="/colleges" className="px-8 py-4 rounded-xl border border-white/10 text-white font-semibold text-base no-underline hover:bg-surface transition-colors">
             Explore Colleges
@@ -53,7 +53,7 @@ export default function Home() {
         </div>
 
         {/* Stats bar */}
-        <div className="card flex gap-16 px-12 py-6">
+        <div className="card flex flex-wrap justify-center gap-8 px-8 py-6">
           {STATS.map((s, i) => (
             <div key={i} className="flex flex-col gap-1 text-center">
               <span className="font-display font-black text-3xl gradient-text">{s.num}</span>
@@ -71,11 +71,10 @@ export default function Home() {
         </h2>
         <p className="text-muted text-base mb-16 max-w-lg">Every tool you need to discover, plan, and track your career — from AI assessments to real-time coding progress.</p>
 
-        <div className="grid grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {FEATURES.map((f, i) => (
             <div key={i}
-              className="card card-hover p-8 relative overflow-hidden cursor-pointer"
-              style={{ gridColumn: f.col || 'span 1' }}>
+              className="card card-hover p-8 relative overflow-hidden cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-cyan/10 flex items-center justify-center text-2xl mb-5">{f.icon}</div>
               <h3 className="font-display font-bold text-xl text-white mb-2">{f.title}</h3>
               <p className="text-muted text-sm leading-relaxed mb-4">{f.desc}</p>
@@ -92,9 +91,9 @@ export default function Home() {
           <h2 className="font-display font-black text-5xl tracking-tight mb-4">
             Ready to find your <span className="gradient-text">path?</span>
           </h2>
-          <p className="text-muted text-lg mb-8">Take the free AI quiz and get your personalized career roadmap in 2 minutes.</p>
+          <p className="text-muted text-lg mb-8">Take the AI quiz and get your personalized career roadmap in 2 minutes.</p>
           <Link to="/register" className="inline-block px-10 py-4 rounded-xl gradient-btn-pink text-white font-bold text-base no-underline hover:opacity-90 transition-opacity">
-            Get Started Free →
+            Get Started →
           </Link>
         </div>
       </section>

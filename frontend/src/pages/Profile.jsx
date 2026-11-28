@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 
 export default function Profile() {
   const { user, updateUser } = useAuthStore()
-  const [form, setForm] = useState({ name: user?.name || '', language: user?.language || 'en', leetcodeUsername: user?.leetcodeUsername || '' })
+  const [form, setForm] = useState({ name: user?.name || '', leetcodeUsername: user?.leetcodeUsername || '' })
   const [saving, setSaving] = useState(false)
 
   const handleSave = async () => {
@@ -17,12 +17,6 @@ export default function Profile() {
     } catch { toast.error('Update failed') }
     finally { setSaving(false) }
   }
-
-  const LANGUAGES = [
-    { code: 'en', label: 'English' }, { code: 'hi', label: 'हिंदी' },
-    { code: 'kn', label: 'ಕನ್ನಡ' }, { code: 'ta', label: 'தமிழ்' },
-    { code: 'te', label: 'తెలుగు' }, { code: 'ks', label: 'کٲشُر' },
-  ]
 
   return (
     <div className="max-w-2xl mx-auto px-6 pt-28 pb-16">
@@ -40,7 +34,6 @@ export default function Profile() {
           <div>
             <div className="font-bold text-white">{user?.name}</div>
             <div className="text-muted text-sm">{user?.email}</div>
-            <span className="text-xs px-2 py-0.5 rounded bg-cyan/10 text-cyan border border-cyan/20 font-bold capitalize mt-1 inline-block">{user?.plan} plan</span>
           </div>
         </div>
 
@@ -59,14 +52,6 @@ export default function Profile() {
           </div>
         ))}
 
-        <div>
-          <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2">Preferred Language</label>
-          <select value={form.language} onChange={e => setForm(f => ({ ...f, language: e.target.value }))}
-            className="w-full px-4 py-3 rounded-xl bg-surface2 border border-white/10 text-white text-sm outline-none focus:border-cyan/50 transition-colors">
-            {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
-          </select>
-        </div>
-
         <button onClick={handleSave} disabled={saving}
           className="px-6 py-3 rounded-xl gradient-btn text-white font-bold text-sm border-none cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-50 self-start">
           {saving ? 'Saving...' : 'Save Changes'}
@@ -74,4 +59,4 @@ export default function Profile() {
       </div>
     </div>
   )
-}
+}

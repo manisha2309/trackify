@@ -57,9 +57,6 @@ export default function Login() {
                   {show ? '🙈' : '👁️'}
                 </button>
               </div>
-              <div className="text-right mt-1">
-                <a href="#" className="text-cyan text-xs font-semibold no-underline hover:underline">Forgot password?</a>
-              </div>
             </div>
 
             <button type="submit" disabled={isLoading}

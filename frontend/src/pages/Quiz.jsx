@@ -128,7 +128,7 @@ export default function Quiz() {
               {q.question}
             </h2>
 
-            <div className="grid grid-cols-2 gap-3 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
               {q.options.map((opt, i) => (
                 <button
                   key={i}

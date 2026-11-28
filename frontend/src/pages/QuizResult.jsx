@@ -21,7 +21,7 @@ export default function QuizResult() {
         </div>
       )}
 
-      <div className="grid grid-cols-5 gap-4 mb-10 max-w-2xl mx-auto">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10 max-w-2xl mx-auto">
         {result.allMatches?.map(({ career, matchPercentage }) => (
           <div key={career} className="card p-4 text-center">
             <div className="font-bold text-lg text-cyan mb-1">{matchPercentage}%</div>

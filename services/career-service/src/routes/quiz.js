@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const { GoogleGenAI } = require('@google/genai');
 
-const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 const RETRYABLE_STATUSES = [503, 429, 404];
 
 function getErrorStatus(err) {
@@ -85,7 +85,7 @@ const QUESTIONS = [
   {
     id: 7,
     question: "How comfortable are you with mathematics?",
-    options: ["Love it â€” the more complex the better","Fine with basics, prefer visual stuff","Moderate â€” can handle statistics","I prefer words over numbers"],
+    options: ["Love it - the more complex the better","Fine with basics, prefer visual stuff","Moderate - can handle statistics","I prefer words over numbers"],
   },
   {
     id: 8,
@@ -151,9 +151,9 @@ const OPTION_POINTS = [
   ],
   // Q6: How comfortable are you with mathematics?
   [
-    { "Data Scientist": 3, "Research Scientist": 2 }, // 0: Love it â€” the more complex the better
+    { "Data Scientist": 3, "Research Scientist": 2 }, // 0: Love it - the more complex the better
     { "Graphic Designer": 3, "UI/UX Designer": 2 }, // 1: Fine with basics, prefer visual stuff
-    { "Business Analyst": 3, "Software Developer": 2, "Doctor / Medical": 1 }, // 2: Moderate â€” can handle statistics
+    { "Business Analyst": 3, "Software Developer": 2, "Doctor / Medical": 1 }, // 2: Moderate - can handle statistics
     { "Doctor / Medical": 3, "Product Manager": 1 } // 3: I prefer words over numbers
   ],
   // Q7: Where do you see yourself in 5 years?
@@ -176,7 +176,7 @@ for (const career of CAREERS) {
 // GET /quiz/questions
 router.get('/questions', (_, res) => res.json({ questions: QUESTIONS, total: QUESTIONS.length }));
 
-// POST /quiz/submit  â€” body: { answers: [0,1,2,...] }  (index of chosen option per question)
+// POST /quiz/submit  - body: { answers: [0,1,2,...] }  (index of chosen option per question)
 router.post('/submit', async (req, res) => {
   try {
     const { answers } = req.body;

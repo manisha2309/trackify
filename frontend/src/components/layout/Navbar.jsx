@@ -12,12 +12,12 @@ export default function Navbar() {
   const handleLogout = async () => { await logout(); navigate('/') }
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass flex items-center justify-between px-12 py-4">
+    <nav className="fixed top-0 left-0 right-0 z-50 glass flex items-center justify-between px-4 sm:px-12 py-4">
       {/* Logo */}
       <Link to="/" className="flex items-center gap-2 no-underline">
-        <div className="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center font-display font-black text-white text-sm">T</div>
+        <div className="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center font-display font-black text-white text-sm">N</div>
         <span className="font-display font-black text-xl tracking-tight text-white">
-          Trackify<span className="text-cyan">AI</span>
+          Nex<span className="text-cyan">Path</span>
         </span>
       </Link>
 

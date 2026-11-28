@@ -1,70 +1,79 @@
-// const router = require('express').Router();
-
-// const COLLEGES = [
-//   { id:1, name:'Indian Institute of Technology Delhi', city:'New Delhi', state:'Delhi', type:'Government', rating:4.8, established:1961, annualFee:250000, cutoff:'JEE Rank 1–500', courses:['Computer Science','Mechanical Engg.','Electrical Engg.','Civil Engg.','Chemical Engg.'], website:'https://iitd.ac.in' },
-//   { id:2, name:'National Institute of Technology Trichy', city:'Tiruchirappalli', state:'Tamil Nadu', type:'Government', rating:4.7, established:1964, annualFee:175000, cutoff:'JEE Rank 800–1000', courses:['Computer Science','Electronics','Mechanical','Civil'], website:'https://nitt.edu' },
-//   { id:3, name:'Birla Institute of Technology and Science', city:'Pilani', state:'Rajasthan', type:'Private', rating:4.6, established:1964, annualFee:450000, cutoff:'BITSAT 330+', courses:['Computer Science','Electronics','Mechanical','Chemical'], website:'https://bits-pilani.ac.in' },
-//   { id:4, name:'Indian Institute of Technology Bombay', city:'Mumbai', state:'Maharashtra', type:'Government', rating:4.9, established:1958, annualFee:250000, cutoff:'JEE Rank 1–200', courses:['Computer Science','Aerospace','Mechanical','Electrical'], website:'https://iitb.ac.in' },
-//   { id:5, name:'Vellore Institute of Technology', city:'Vellore', state:'Tamil Nadu', type:'Private', rating:4.3, established:1984, annualFee:195000, cutoff:'VITEEE 80+ percentile', courses:['Computer Science','IT','Electronics','Mechanical'], website:'https://vit.ac.in' },
-//   { id:6, name:'Delhi Technological University', city:'New Delhi', state:'Delhi', type:'Government', rating:4.2, established:1941, annualFee:90000, cutoff:'JEE Rank 3000–5000', courses:['Computer Science','Electronics','Mechanical','Civil'], website:'https://dtu.ac.in' },
-// ];
-
-// // GET /colleges?search=&type=&state=&page=1&limit=10
-// router.get('/', (req, res) => {
-//   let results = [...COLLEGES];
-//   const { search, type, state, page = 1, limit = 10 } = req.query;
-
-//   if (search) results = results.filter(c =>
-//     c.name.toLowerCase().includes(search.toLowerCase()) ||
-//     c.city.toLowerCase().includes(search.toLowerCase())
-//   );
-//   if (type)  results = results.filter(c => c.type === type);
-//   if (state) results = results.filter(c => c.state === state);
-
-//   const total = results.length;
-//   const start = (page - 1) * limit;
-//   results = results.slice(start, start + parseInt(limit));
-
-//   res.json({ colleges: results, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
-// });
-
-// router.get('/:id', (req, res) => {
-//   const college = COLLEGES.find(c => c.id === parseInt(req.params.id));
-//   if (!college) return res.status(404).json({ error: 'College not found' });
-//   res.json(college);
-// });
-
-// module.exports = router;
-
 const router = require('express').Router();
 const axios  = require('axios');
 
 const SERP_KEY = process.env.SERPAPI_KEY;
 
-// Helper: fetch from Hipolabs
+// Built-in fallback: 10 well-known Indian engineering colleges
+const INDIAN_FALLBACK = [
+  { name: 'Indian Institute of Technology Delhi',      country: 'India', state: 'Delhi',         type: 'Government', website: 'https://home.iitd.ac.in',       domains: ['iitd.ac.in'],           alpha_two_code: 'IN' },
+  { name: 'Indian Institute of Technology Bombay',     country: 'India', state: 'Maharashtra',   type: 'Government', website: 'https://www.iitb.ac.in',        domains: ['iitb.ac.in'],           alpha_two_code: 'IN' },
+  { name: 'National Institute of Technology Trichy',   country: 'India', state: 'Tamil Nadu',    type: 'Government', website: 'https://www.nitt.edu',          domains: ['nitt.edu'],             alpha_two_code: 'IN' },
+  { name: 'Birla Institute of Technology and Science, Pilani', country: 'India', state: 'Rajasthan', type: 'Private', website: 'https://www.bits-pilani.ac.in', domains: ['bits-pilani.ac.in'],  alpha_two_code: 'IN' },
+  { name: 'Vellore Institute of Technology',           country: 'India', state: 'Tamil Nadu',    type: 'Private',    website: 'https://vit.ac.in',             domains: ['vit.ac.in'],            alpha_two_code: 'IN' },
+  { name: 'Delhi Technological University',            country: 'India', state: 'Delhi',         type: 'Government', website: 'https://dtu.ac.in',             domains: ['dtu.ac.in'],            alpha_two_code: 'IN' },
+  { name: 'Chitkara University',                       country: 'India', state: 'Punjab',        type: 'Private',    website: 'https://chitkara.edu.in',       domains: ['chitkara.edu.in'],      alpha_two_code: 'IN' },
+  { name: 'Thapar Institute of Engineering and Technology', country: 'India', state: 'Punjab',   type: 'Private',    website: 'https://www.thapar.edu',        domains: ['thapar.edu'],           alpha_two_code: 'IN' },
+  { name: 'Punjab Engineering College',                country: 'India', state: 'Punjab',        type: 'Government', website: 'https://pec.ac.in',             domains: ['pec.ac.in'],            alpha_two_code: 'IN' },
+  { name: 'International Institute of Information Technology Hyderabad', country: 'India', state: 'Telangana', type: 'Government', website: 'https://www.iiit.ac.in', domains: ['iiit.ac.in'], alpha_two_code: 'IN' },
+];
+
+// Helper: fetch from Hipolabs (8 s timeout, https)
 async function searchHipolabs(query, country) {
   const params = new URLSearchParams({ name: query });
   if (country) params.append('country', country);
-  const { data } = await axios.get(`http://universities.hipolabs.com/search?${params}`);
-  return data.slice(0, 20);
+  const { data } = await axios.get(
+    `https://universities.hipolabs.com/search?${params}`,
+    { timeout: 8000 }
+  );
+  return Array.isArray(data) ? data.slice(0, 60) : [];
 }
 
-// Helper: fetch rich details from SerpAPI
-async function enrichWithSerp(collegeName) {
-  if (!SERP_KEY) return null;
-  try {
-    const { data } = await axios.get('https://serpapi.com/search', {
-      params: {
-        engine: 'google',
-        q: `${collegeName} college fees ranking courses admission`,
-        api_key: SERP_KEY,
-        num: 3,
-      }
+// Helper: apply fallback list filtered by search + country
+function getFallback(search, country) {
+  const q = (search || '').trim().toLowerCase();
+  const c = (country || '').trim().toLowerCase();
+  return INDIAN_FALLBACK.filter(col => {
+    const matchCountry = !c || col.country.toLowerCase() === c;
+    if (!matchCountry) return false;
+
+    if (!q || q === 'engineering') return true;
+
+    const textToMatch = [
+      col.name,
+      col.state,
+      col.country,
+      ...(col.domains || []),
+    ].join(' ').toLowerCase();
+
+    if (textToMatch.includes(q)) return true;
+
+    const words = q.split(/\s+/);
+    return words.every(w => {
+      if (textToMatch.includes(w)) return true;
+      if (w === 'iit' && col.name.toLowerCase().includes('indian institute of technology')) return true;
+      if (w === 'nit' && col.name.toLowerCase().includes('national institute of technology')) return true;
+      if (w === 'iiit' && col.name.toLowerCase().includes('information technology')) return true;
+      if (w === 'bits' && col.name.toLowerCase().includes('birla institute of technology')) return true;
+      if (w === 'vit' && col.name.toLowerCase().includes('vellore institute of technology')) return true;
+      if (w === 'dtu' && col.name.toLowerCase().includes('delhi technological university')) return true;
+      if (w === 'pec' && col.name.toLowerCase().includes('punjab engineering college')) return true;
+      return false;
     });
-    const snippet = data.organic_results?.[0]?.snippet || '';
-    const knowledgeGraph = data.knowledge_graph || {};
-    return { snippet, knowledgeGraph };
-  } catch { return null; }
+  });
+}
+
+// Helper: map a raw Hipolabs entry to our response shape
+function mapHipo(c, i) {
+  return {
+    id: i + 1,
+    name: c.name,
+    country: c.country,
+    state: c['state-province'] || '',
+    type: c.name.match(/IIT|NIT|AIIMS|Government|National|Central/i) ? 'Government' : 'Private',
+    website: c.web_pages?.[0] || '#',
+    domains: c.domains || [],
+    alpha_two_code: c.alpha_two_code,
+  };
 }
 
 // GET /colleges?search=&country=&page=1&limit=12
@@ -72,42 +81,64 @@ router.get('/', async (req, res) => {
   try {
     const { search = 'engineering', country, page = 1, limit = 12 } = req.query;
 
-    const hipoResults = await searchHipolabs(search, country);
+    let raw = [];
+    try {
+      raw = await searchHipolabs(search, country);
+    } catch {
+      // Hipolabs unreachable — raw stays empty; fallback applied below
+    }
 
-    const colleges = hipoResults.map((c, i) => ({
-      id: i + 1,
-      name: c.name,
-      country: c.country,
-      state: c['state-province'] || '',
-      type: c.name.match(/IIT|NIT|AIIMS|Government|National|Central/i) ? 'Government' : 'Private',
-      website: c.web_pages?.[0] || '#',
-      domains: c.domains || [],
-      alpha_two_code: c.alpha_two_code,
-    }));
+    let colleges;
+    if (raw && raw.length > 0) {
+      colleges = raw.map(mapHipo);
+    } else {
+      // API down or returned nothing — use built-in fallback
+      const fallback = getFallback(search, country);
+      colleges = fallback.map((c, i) => ({ id: i + 1, ...c }));
+    }
 
-    const total = colleges.length;
-    const start = (page - 1) * limit;
+    const total     = colleges.length;
+    const start     = (page - 1) * limit;
     const paginated = colleges.slice(start, start + parseInt(limit));
 
     res.json({
       colleges: paginated,
       total,
       page: parseInt(page),
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / limit) || 1,
     });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  } catch {
+    // Never return 500 for this list endpoint
+    const fallback = getFallback(req.query?.search, req.query?.country);
+    const colleges = fallback.map((c, i) => ({ id: i + 1, ...c }));
+    res.json({
+      colleges,
+      total: colleges.length,
+      page: 1,
+      totalPages: 1,
+    });
   }
 });
 
 // GET /colleges/:name/details  — enriched SerpAPI details for one college
 router.get('/:name/details', async (req, res) => {
   try {
-    const details = await enrichWithSerp(decodeURIComponent(req.params.name));
-    if (!details) return res.json({ snippet: '', knowledgeGraph: {} });
-    res.json(details);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (!SERP_KEY) return res.json({ snippet: '', knowledgeGraph: {} });
+    const { data } = await axios.get('https://serpapi.com/search', {
+      params: {
+        engine: 'google',
+        q: `${decodeURIComponent(req.params.name)} college fees ranking courses admission`,
+        api_key: SERP_KEY,
+        num: 3,
+      },
+      timeout: 8000,
+    });
+    res.json({
+      snippet: data.organic_results?.[0]?.snippet || '',
+      knowledgeGraph: data.knowledge_graph || {},
+    });
+  } catch {
+    res.json({ snippet: '', knowledgeGraph: {} });
   }
 });
 

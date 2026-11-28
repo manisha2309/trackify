@@ -11,16 +11,24 @@ export const useAuthStore = create(
 
       login: async (email, password) => {
         set({ isLoading: true })
-        const { data } = await api.post('/auth/login', { email, password })
-        set({ user: data.user, accessToken: data.accessToken, isLoading: false })
-        return data
+        try {
+          const { data } = await api.post('/auth/login', { email, password })
+          set({ user: data.user, accessToken: data.accessToken })
+          return data
+        } finally {
+          set({ isLoading: false })
+        }
       },
 
       register: async (name, email, password) => {
         set({ isLoading: true })
-        const { data } = await api.post('/auth/register', { name, email, password })
-        set({ user: data.user, accessToken: data.accessToken, isLoading: false })
-        return data
+        try {
+          const { data } = await api.post('/auth/register', { name, email, password })
+          set({ user: data.user, accessToken: data.accessToken })
+          return data
+        } finally {
+          set({ isLoading: false })
+        }
       },
 
       logout: async () => {

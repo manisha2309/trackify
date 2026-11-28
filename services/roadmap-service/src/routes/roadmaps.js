@@ -3,7 +3,7 @@ const { GoogleGenAI } = require('@google/genai');
 const mongoose = require('mongoose');
 const Roadmap = require('../models/Roadmap');
 
-const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 const RETRYABLE_STATUSES = [503, 429, 404];
 
 function getErrorStatus(err) {
@@ -197,7 +197,7 @@ const CAREER_TEMPLATES = {
         title: 'Product Strategy & Market Discovery',
         duration: '2 months',
         steps: [
-          { title: 'Product Thinking & Frameworks', description: 'Jobs-to-be-done (JTBD), Product-Market Fit, SWOT analysis, competitive benchmarking.', resources: ['Inspired by Marty Cagan', 'Lennyâ€™s Newsletter'], completed: false },
+          { title: 'Product Thinking & Frameworks', description: 'Jobs-to-be-done (JTBD), Product-Market Fit, SWOT analysis, competitive benchmarking.', resources: ['Inspired by Marty Cagan', "Lenny's Newsletter"], completed: false },
           { title: 'Customer Discovery & Validation', description: 'User interviews, MVP definition, hypothesis testing, feature prioritization (RICE, Kano).', resources: ['The Lean Startup', 'Product School'], completed: false }
         ]
       },
@@ -408,9 +408,15 @@ router.get('/:id', async (req, res) => {
 });
 
 // GET /roadmaps/user/:userId
+// NOTE: The :userId URL param is intentionally ignored. We always serve the
+// authenticated user's own roadmaps (from the x-user-id header) so that one
+// user cannot read another user's roadmaps by guessing a different userId.
 router.get('/user/:userId', async (req, res) => {
   try {
-    const userRoadmaps = await Roadmap.find({ userId: req.params.userId }).sort({ createdAt: -1 });
+    const userId = req.headers['x-user-id'];
+    if (!userId) return res.status(401).json({ error: 'Unauthorized: missing x-user-id header' });
+
+    const userRoadmaps = await Roadmap.find({ userId }).sort({ createdAt: -1 });
     res.json({ roadmaps: userRoadmaps.map(formatRoadmap) });
   } catch (err) {
     res.status(500).json({ error: err.message || 'Failed to fetch user roadmaps' });
