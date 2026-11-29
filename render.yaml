@@ -57,6 +57,8 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     envVars:
+      - key: MONGODB_URI
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
 
@@ -73,7 +75,7 @@ services:
       - key: MONGODB_URI
         sync: false
 
-  - type: web
+    - type: web
     name: nexpath-college
     runtime: node
     plan: free
@@ -84,6 +86,8 @@ services:
     healthCheckPath: /health
     envVars:
       - key: MONGODB_URI
+        sync: false
+      - key: SERPAPI_KEY
         sync: false
 
   - type: web
