@@ -61,6 +61,8 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: NODE_ENV
+        value: production
 
   - type: web
     name: nexpath-leetcode
@@ -74,8 +76,12 @@ services:
     envVars:
       - key: MONGODB_URI
         sync: false
+      - key: LEETCODE_GRAPHQL_URL
+        sync: false
+      - key: NODE_ENV
+        value: production
 
-    - type: web
+  - type: web
     name: nexpath-college
     runtime: node
     plan: free
@@ -89,6 +95,8 @@ services:
         sync: false
       - key: SERPAPI_KEY
         sync: false
+      - key: NODE_ENV
+        value: production
 
   - type: web
     name: nexpath-roadmap
@@ -104,3 +112,5 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: NODE_ENV
+        value: production
